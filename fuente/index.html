@@ -523,10 +523,8 @@ MESES.forEach(k=>document.getElementById('sim'+k).addEventListener('change',()=>
 // feriados quedan vacíos. El primer día cae en la primera rueda del patrón y el último en la última; si
 // sobran días se sacan del medio (nunca un feriado), sin repetir ninguno.
 function rueda(velas){return (velas||[]).filter(r=>r[0]>=603&&r[0]<=899);}
-function lineaMes(dias){
-  const fechas=Object.keys(dias||{}).filter(d=>rueda(dias[d]).length).sort();
-  if(!fechas.length)return [];
-  const o0=rueda(dias[fechas[0]])[0][1];
+// Días del mes repartidos en las ruedas del patrón: [{d, tr}] (tr=false: feriado, queda vacío)
+function slotsMes(fechas){
   const hay=new Set(fechas),sl=[];
   for(let a=new Date(fechas[0]+'T12:00:00Z'),b=new Date(fechas[fechas.length-1]+'T12:00:00Z');a<=b;a.setUTCDate(a.getUTCDate()+1)){
     const wd=a.getUTCDay();if(wd===0||wd===6)continue;
@@ -539,6 +537,13 @@ function lineaMes(dias){
     if(best<0)break;
     sl.splice(best,1);
   }
+  return sl;
+}
+function lineaMes(dias){
+  const fechas=Object.keys(dias||{}).filter(d=>rueda(dias[d]).length).sort();
+  if(!fechas.length)return [];
+  const o0=rueda(dias[fechas[0]])[0][1];
+  const N=DIAS_ENE.length,sl=slotsMes(fechas);
   const pts=[];
   sl.forEach((s,i)=>{
     if(!s.tr)return;
@@ -547,6 +552,30 @@ function lineaMes(dias){
     rueda(dias[s.d]).forEach(r=>pts.push({x:j*300+(r[0]-603),pct:Math.round((r[4]/o0-1)*1e6)/1e4,dia:DIAS_ENE[j],m:r[0]}));
   });
   return pts;
+}
+// Mes fuente de la simulación armado desde la base (los que el patrón lista en "calcular"): mismos días que su
+// línea en Patrones % (feriados vacíos, sin repetir), y cada dos días se comprimen en una rueda promediando cada
+// par de velas. Las 10 ruedas se usan para las dos quincenas (fix 15 y fix 29).
+function srcMes(dias){
+  const fechas=Object.keys(dias||{}).filter(d=>rueda(dias[d]).length).sort();
+  const out={};DIAS_ENE.forEach(d=>out[d]=[]);
+  if(!fechas.length)return out;
+  const o0=rueda(dias[fechas[0]])[0][1],N=DIAS_ENE.length,sl=slotsMes(fechas);
+  const dia=new Array(N).fill(null).map(()=>[]);
+  sl.forEach((s,i)=>{const j=(i===sl.length-1)?N-1:i;if(s.tr&&j<N)dia[j]=rueda(dias[s.d]).map(r=>[r[0]].concat([1,2,3,4].map(k=>Math.round((r[k]/o0-1)*1e6)/1e4)));});
+  const H=N/2;
+  for(let k=0;k<H;k++){
+    const pos={};
+    [0,1].forEach(h=>dia[2*k+h].forEach(r=>pos[h*297+(r[0]-603)]=r));
+    const filas=[];
+    for(let q=0;q<297;q++){
+      const c=[pos[2*q],pos[2*q+1]].filter(Boolean);
+      if(c.length)filas.push([603+q].concat([1,2,3,4].map(i=>Math.round(c.reduce((a,x)=>a+x[i],0)/c.length*1e4)/1e4)));
+    }
+    if(k<H)out[DIAS_ENE[k]]=filas;
+    if(k+H<N)out[DIAS_ENE[k+H]]=filas;
+  }
+  return out;
 }
 // El mes del patrón, operado de verdad: cada rueda en su fecha, en precio (0% = la base del patrón)
 function lineaReal(dias){
@@ -564,6 +593,7 @@ async function iniciar(){
     DIAS_ENE=p.dias;DIAS=DIAS_ENE;BASE_PAT=p.base;MES_PAT=p.mes;SRC=p.src;
     tit.textContent=p.titulo;
     const F=p.fuentes||{};
+    (p.calcular||[]).forEach(k=>{SRC[k]=srcMes(d.meses[F[k]]);});
     PCT_JUL=lineaMes(d.meses[F.JUL]);PCT_AGO=lineaMes(d.meses[F.AGO]);PCT_SEP=lineaMes(d.meses[F.SEP]);
     PCT_OCT=lineaMes(d.meses[F.OCT]);PCT_NOV=lineaMes(d.meses[F.NOV]);PCT_DIC=lineaMes(d.meses[F.DIC]);
     PCT_REAL=lineaReal(d.meses[MES_PAT]);
