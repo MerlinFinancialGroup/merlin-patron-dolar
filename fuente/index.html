@@ -66,21 +66,10 @@
 </script>
 <meta charset="UTF-8">
 <title>Merlin · Patrón del dólar futuro</title>
-<link href="https://fonts.googleapis.com/css2?family=Satisfy&display=swap" rel="stylesheet">
 <style>
 *{box-sizing:border-box;margin:0;padding:0;}
 html,body{width:100%;height:100%;overflow:hidden;background:#0a0c0f;font-family:'Courier New',monospace;color:#e0e0f0;}
 #app{display:flex;flex-direction:column;height:100vh;overflow:hidden;}
-.header{display:flex;align-items:center;gap:18px;padding:6px 18px;background:#1a1710;border-bottom:1px solid #3a2e0a;flex-shrink:0;}
-.emblem{position:relative;width:46px;height:46px;flex-shrink:0;}
-.emblem-ring{position:absolute;inset:-2px;border-radius:50%;border:1.5px solid #C9960A;box-shadow:0 0 8px rgba(201,150,10,0.4);z-index:4;pointer-events:none;}
-.owl-svg{position:absolute;inset:0;width:100%;height:100%;border-radius:50%;overflow:hidden;}
-.text-col{display:flex;flex-direction:column;}
-.brand{font-family:'Satisfy',cursive;font-size:26px;color:#C9960A;letter-spacing:2px;line-height:1;}
-.hr{height:1px;background:linear-gradient(to right,#C9960A 60%,transparent);margin:3px 0;}
-.sub{font-family:'Satisfy',cursive;font-size:10px;color:#C9960A;letter-spacing:2px;}
-.tag{font-family:Georgia,serif;font-size:8px;font-style:italic;color:#7a5a10;letter-spacing:2px;margin-top:3px;}
-.chart-title{margin-left:auto;font-size:11px;color:#888;font-weight:bold;letter-spacing:1px;}
 .ctrl{display:flex;gap:12px;align-items:center;padding:6px 16px;background:#12151e;border-bottom:1px solid #1e2235;flex-shrink:0;}
 .ctrl label{font-size:11px;color:#888;text-transform:uppercase;letter-spacing:1px;}
 select{background:#1e2235;color:#e0e0f0;border:1px solid #2a3050;padding:3px 8px;font-size:11px;border-radius:3px;}
@@ -96,41 +85,40 @@ select{background:#1e2235;color:#e0e0f0;border:1px solid #2a3050;padding:3px 8px
 #cv{position:absolute;top:0;left:0;width:100%;height:100%;display:block;}
 .tooltip{position:fixed;background:#1a1d2e;border:1px solid #C9960A55;padding:6px 12px;font-size:12px;
   color:#e0e0f0;pointer-events:none;display:none;border-radius:4px;line-height:1.8;z-index:99;}
+/* ═════ Encabezado de Merlin (igual que las demás pantallas de Dólar) ═════ */
+.merlin-header{display:flex;align-items:center;gap:14px;padding:12px 24px;height:50px;box-sizing:border-box;background:#111118;border-bottom:1px solid #2a2a3a;flex-shrink:0}
+.merlin-title-block{flex:1;display:flex;align-items:center;gap:14px;min-width:0}
+.merlin-title-block h1{color:#C9960A;font-family:Arial,sans-serif;font-weight:700;font-size:calc(1.15rem + 3px);letter-spacing:.02em;margin:0;white-space:nowrap}
+.hdr-pill{font-family:'Courier New',monospace;font-size:13px;padding:3px 10px;border:1px solid #2a2a3a;border-radius:4px;color:#ffffff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.header-right{display:flex;align-items:center;gap:16px}
+.updated{font-family:Arial,sans-serif;font-size:13px;color:#ffffff;white-space:nowrap}
+.owl-mini{display:inline-block;width:1em;height:1em;vertical-align:-0.14em;margin-left:.34em;position:relative}
+.owl-mini svg{width:100%;height:100%;border-radius:50%;display:block}
+.owl-mini::before{content:'';position:absolute;inset:-1px;border-radius:50%;border:1px solid #C9960A;pointer-events:none}
+.mk-estado{font-family:'JetBrains Mono',ui-monospace,monospace;font-size:12px;padding:4px 10px;border-radius:4px;border:1px solid #2d6a3e;color:#3ab07a;white-space:nowrap;flex-shrink:0}
+.mk-estado.cerrado{border-color:#7a2e26;color:#e05555}
+.mx-cel{display:none}
+@media (max-width:768px),(orientation:landscape) and (max-height:600px){
+  .merlin-header{height:auto;padding:8px 10px;flex-wrap:wrap;gap:6px 10px}
+  .merlin-title-block h1{font-size:16px}
+  .hdr-pill,.updated{display:none}
+  .mk-estado{font-size:11px;padding:4px 8px}
+  .mx-pc{display:none!important}.mx-cel{display:inline!important}.owl-mini[style*="margin-right:.34em"]{display:none!important}
+}
 </style>
 </head>
 <body>
 <div id="app">
 
-<div class="header">
-  <div class="emblem"><div class="emblem-ring"></div><svg class="owl-svg" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
-  <defs>
-    <radialGradient id="moon" cx="42%" cy="38%" r="55%">
-      <stop offset="0%" stop-color="#F5D26E"/>
-      <stop offset="45%" stop-color="#D4A020"/>
-      <stop offset="75%" stop-color="#9A6F08"/>
-      <stop offset="100%" stop-color="#6B4A00"/>
-    </radialGradient>
-    <clipPath id="circle"><circle cx="100" cy="100" r="100"/></clipPath>
-  </defs>
-  <circle cx="100" cy="100" r="100" fill="url(#moon)"/>
-  <g clip-path="url(#circle)">
-    <g transform="translate(67,122) scale(0.33)">
-      <path d="M 10.85,7.09 L 8.98,9.27 L 8.98,14.35 L 15.33,30.32 L 15.33,34.68 L 9.36,46.66 L 7.49,59.01 L 8.61,84.78 L 12.34,91.68 L 6.00,124.36 L 8.61,151.95 L 14.58,168.65 L 22.41,181.72 L 38.08,198.78 L 46.29,205.68 L 53.75,208.59 L 54.49,216.21 L 51.51,220.57 L 51.13,231.82 L 57.85,234.00 L 147.00,233.27 L 148.87,231.82 L 147.37,208.59 L 165.28,194.79 L 177.59,180.99 L 184.30,169.01 L 190.64,151.95 L 189.90,92.77 L 191.76,77.52 L 194.00,72.80 L 194.00,60.46 L 190.64,43.03 L 185.05,35.41 L 185.42,28.15 L 190.27,19.07 L 189.90,7.82 L 187.66,6.00 L 128.72,6.73 L 122.75,11.81 L 83.96,12.54 L 75.75,11.45 L 70.53,7.45 L 65.68,6.36 Z" fill="#111"/>
-      <circle cx="62" cy="78" r="32" fill="#F5D26E"/>
-      <circle cx="62" cy="78" r="17" fill="#111"/>
-      <circle cx="138" cy="78" r="32" fill="#F5D26E"/>
-      <circle cx="138" cy="78" r="17" fill="#111"/>
-    </g>
-  </g>
-</svg></div>
-  <div class="text-col">
-    <div class="brand">Merlin</div>
-    <div class="hr"></div>
-    <div class="sub">Financial Group</div>
-    <div class="hr" style="opacity:.4;margin-top:4px;margin-bottom:3px;"></div>
-    <div class="tag">Market Intelligence &amp; Strategy</div>
+<div class="merlin-header">
+  <div class="merlin-title-block">
+    <h1><span class="owl-mini" style="margin-left:0;margin-right:.34em" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200"> <defs> <radialGradient id="moon_hdr_ttl" cx="42%" cy="38%" r="55%"> <stop offset="0%" stop-color="#F5D26E"/> <stop offset="45%" stop-color="#D4A020"/> <stop offset="75%" stop-color="#9A6F08"/> <stop offset="100%" stop-color="#6B4A00"/> </radialGradient> <clipPath id="clip_hdr_ttl"><circle cx="100" cy="100" r="100"/></clipPath> </defs> <circle cx="100" cy="100" r="100" fill="url(#moon_hdr_ttl)"/> <g clip-path="url(#clip_hdr_ttl)"> <g transform="translate(67,122) scale(0.33)"> <path d="M10.85,7.09L8.98,9.27L8.98,14.35L15.33,30.32L15.33,34.68L9.36,46.66L7.49,59.01L8.61,84.78L12.34,91.68L6.00,124.36L8.61,151.95L14.58,168.65L22.41,181.72L38.08,198.78L46.29,205.68L53.75,208.59L54.49,216.21L51.51,220.57L51.13,231.82L57.85,234.00L147.00,233.27L148.87,231.82L147.37,208.59L165.28,194.79L177.59,180.99L184.30,169.01L190.64,151.95L189.90,92.77L191.76,77.52L194.00,72.80L194.00,60.46L190.64,43.03L185.05,35.41L185.42,28.15L190.27,19.07L189.90,7.82L187.66,6.00L128.72,6.73L122.75,11.81L83.96,12.54L75.75,11.45L70.53,7.45L65.68,6.36Z" fill="#111"/> <circle cx="62" cy="78" r="32" fill="#F5D26E"/> <circle cx="62" cy="78" r="17" fill="#111"/> <circle cx="138" cy="78" r="32" fill="#F5D26E"/> <circle cx="138" cy="78" r="17" fill="#111"/> </g> </g> </svg></span><span class="mx-pc">Merlin - Proyección Dólar Futuro</span><span class="mx-cel">Proyección DLR</span></h1>
+    <span class="mk-estado" id="mkEstado">●</span>
+    <div class="hdr-pill" id="titulo">Cargando…</div>
   </div>
-  <div class="chart-title" id="titulo">Cargando…</div>
+  <div class="header-right">
+    <div class="updated" id="actualizado">—</div>
+  </div>
 </div>
 <div class="ctrl">
   <label>Desde:</label><select id="selDia"></select>
@@ -604,12 +592,21 @@ async function iniciar(){
     PCT_JUL=lineaMes(d.meses[F.JUL]);PCT_AGO=lineaMes(d.meses[F.AGO]);PCT_SEP=lineaMes(d.meses[F.SEP]);
     PCT_OCT=lineaMes(d.meses[F.OCT]);PCT_NOV=lineaMes(d.meses[F.NOV]);PCT_DIC=lineaMes(d.meses[F.DIC]);
     PCT_REAL=lineaReal(d.meses[MES_PAT]);
+    const ult=Object.values(d.meses).flatMap(m=>Object.keys(m)).sort().pop();
+    if(ult)document.getElementById('actualizado').textContent='Datos al cierre diario · Act: '+ult.slice(8)+'/'+ult.slice(5,7);
     if(PCT_REAL.length){document.getElementById('txtReal').textContent=MES_PAT+' REAL';document.getElementById('lblReal').style.display='';}
   }catch(e){tit.textContent=e.message;return;}
   llenarDias();
   recalcular();
   draw();
 }
+
+// Estado del mercado en el encabezado: verde abierto, rojo cerrado (rueda del dólar 10 a 15, sin feriados)
+const FERIADOS_AR=new Set(['2026-12-08','2026-12-25','2026-12-31','2027-01-01','2027-02-08','2027-02-09','2027-03-24','2027-03-25','2027-03-26','2027-04-02','2027-05-25','2027-06-21','2027-07-09','2027-08-16','2027-10-11','2027-11-22','2027-12-08']);
+function ruedaDolar(){const ar=new Date(Date.now()-3*3600e3),d=ar.getUTCDay(),m=ar.getUTCHours()*60+ar.getUTCMinutes();
+  return d>=1&&d<=5&&!FERIADOS_AR.has(ar.toISOString().slice(0,10))&&m>=600&&m<900;}
+function pintarEstado(){const e=document.getElementById('mkEstado'),ab=ruedaDolar();e.textContent=ab?'● Mercado abierto':'● Cerrado';e.className='mk-estado'+(ab?'':' cerrado');}
+pintarEstado();setInterval(pintarEstado,10000);
 window.addEventListener('resize',draw);
 iniciar();
 </script>
