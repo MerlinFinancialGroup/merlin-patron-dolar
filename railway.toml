@@ -2,6 +2,7 @@
 builder = "NIXPACKS"
 
 [deploy]
+sleepApplication = true          # Serverless: duerme sin pedidos; lo despiertan la página o el ROFEX Bot
 startCommand = "node server.js"
 healthcheckPath = "/health"
 healthcheckTimeout = 120

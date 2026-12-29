@@ -1,6 +1,69 @@
 <!DOCTYPE html>
 <html lang="es">
 <head>
+<script>
+/* Guardia de horario (definición de julio, 08/12/2026): Mismo horario que la curva de futuros de dólar: de 10:00 a 15:15 (hora argentina),
+   días hábiles. Fuera de ese horario, al entrar carga una vez (despierta al servicio, el patrón no se refresca solo) y después no vuelve a consultar sola:
+   queda lo último que cargó y el servicio se puede dormir (Serverless). Un clic o una tecla sí consultan. Va antes que todo. */
+(function () {
+  var TZ = 'America/Argentina/Buenos_Aires', DESDE = 600, HASTA = 915, FER = ['2026-12-08','2026-12-25','2026-12-31','2027-01-01','2027-02-08','2027-02-09','2027-03-24','2027-03-25','2027-03-26','2027-04-02','2027-05-25','2027-06-21','2027-07-09','2027-08-16','2027-10-11','2027-11-22','2027-12-08'];
+  function abierto() {
+    var p = {};
+    new Intl.DateTimeFormat('en-CA', { timeZone: TZ, weekday: 'short', year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' })
+      .formatToParts(new Date()).forEach(function (x) { p[x.type] = x.value; });
+    var d = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'].indexOf(p.weekday), m = +p.hour * 60 + +p.minute;
+    if (d < 1 || d > 5 || FER.indexOf(p.year + '-' + p.month + '-' + p.day) >= 0) return false;
+    return m >= DESDE && m < HASTA;
+  }
+  var t0 = Date.now(), toque = 0, estaba = abierto();
+  ['pointerdown', 'keydown', 'wheel', 'touchstart'].forEach(function (e) { addEventListener(e, function () { toque = Date.now(); }, true); });
+  addEventListener('message', function (e) { if (e.data && e.data.merlinVisible === true) toque = Date.now(); });   // volvió a la sección en el portal
+  document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'visible') toque = Date.now(); });
+  function carga() { return Date.now() - t0 < 45000; }
+  function libre() { return abierto() || carga() || Date.now() - toque < 10000; }
+  function nuestro(u) {   // el propio servicio y los demás de Merlin (no el portal, que no duerme)
+    try { var h = new URL(u, location.href).hostname; } catch (e) { return true; }
+    return h === location.hostname || (/\.merlin-financial-group\.com\.ar$/.test(h) && !/^(www\.)?merlin-financial-group\.com\.ar$/.test(h)) || /\.up\.railway\.app$/.test(h);
+  }
+  var nunca = function () { return new Promise(function () {}); };   // la consulta queda en espera: no hay error ni cartel
+  var F = window.fetch;
+  if (F) window.fetch = function (r) {
+    var u = typeof r === 'string' ? r : (r && r.url) || String(r);
+    return libre() || !nuestro(u) ? F.apply(this, arguments) : nunca();
+  };
+  var XO = XMLHttpRequest.prototype.open, XS = XMLHttpRequest.prototype.send;
+  XMLHttpRequest.prototype.open = function (m, u) { this._mu = u; return XO.apply(this, arguments); };
+  XMLHttpRequest.prototype.send = function () { if (libre() || !nuestro(this._mu)) return XS.apply(this, arguments); };
+  var W = window.WebSocket, vivos = [];
+  if (W) {
+    var G = function (u, p) {
+      if (!(abierto() || carga()) && nuestro(String(u).replace(/^ws/, 'http'))) {   // de noche no se reconecta: socket mudo
+        var o = document.createElement('i'); o.readyState = 0; o.url = String(u); o.send = function () {}; o.close = function () {}; return o;
+      }
+      var w = p === undefined ? new W(u) : new W(u, p); vivos.push(w); return w;
+    };
+    G.prototype = W.prototype; G.CONNECTING = 0; G.OPEN = 1; G.CLOSING = 2; G.CLOSED = 3;
+    window.WebSocket = G;
+  }
+  var E = window.EventSource;   // Acciones: el stream de la rueda (mientras está abierto, el servicio no duerme)
+  if (E) {
+    var H = function (u, o) {
+      if (!(abierto() || carga()) && nuestro(u)) {
+        var x = document.createElement('i'); x.readyState = 2; x.url = String(u); x.close = function () {}; return x;
+      }
+      var e = new E(u, o); vivos.push(e); return e;
+    };
+    H.prototype = E.prototype; H.CONNECTING = 0; H.OPEN = 1; H.CLOSED = 2;
+    window.EventSource = H;
+  }
+  setInterval(function () {
+    var ab = abierto();
+    if (!ab && !carga()) { vivos.forEach(function (w) { try { w.close(); } catch (e) {} }); vivos = []; }   // cerró la rueda: se corta el socket
+    if (ab && !estaba && document.visibilityState === 'visible') location.reload();   // abrió la rueda con la página abierta
+    estaba = ab;
+  }, 15000);
+})();
+</script>
 <meta charset="UTF-8">
 <title>Merlin · Patrón del dólar futuro</title>
 <link href="https://fonts.googleapis.com/css2?family=Satisfy&display=swap" rel="stylesheet">
