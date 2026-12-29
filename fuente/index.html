@@ -195,6 +195,7 @@ let PCT_OCT=[];
 let PCT_SIM=[];
 const deltas={};
 let SRC={};
+let CALCULADOS=new Set();
 const MESES=['JUL','AGO','SEP','OCT','NOV','DIC'];
 let BASE_PAT=0, MES_PAT='';
 function lab(m){return String(Math.floor(m/60)).padStart(2,'0')+':'+String(m%60).padStart(2,'0');}
@@ -202,14 +203,18 @@ function r2(v){return Math.round(v*100)/100;}
 function simular(activos){
   const v1=[];
   let curBase=BASE_PAT;
+  // Meses armados desde la base (CALCULADOS): un feriado del mes fuente no deja vacía una rueda de enero;
+  // mientras ese mes no tiene velas, sigue en su último cierre (como un día sin operaciones).
+  const previo=activos.map(()=>null);
   for(const t of DIAS_ENE){
     if(t===DIAS_ENE[10]&&v1.length) curBase=v1[v1.length-1].c;
     const mapas=activos.map(k=>{const mm={};(SRC[k][t]||[]).forEach(r=>mm[r[0]]=r);return mm;});
-    const last=activos.map(()=>null);
+    const last=activos.map((k,j)=>CALCULADOS.has(k)?previo[j]:null);
     for(let mi=603;mi<=899;mi++){
       let hay=false;
       mapas.forEach((mm,j)=>{if(mm[mi]){last[j]=mm[mi];hay=true;}});
-      if(!hay||last.some(x=>x===null))continue;
+      if(!hay&&!(activos.every(k=>CALCULADOS.has(k))&&mapas.every(mm=>!Object.keys(mm).length)))continue;   // solo meses calculados y día sin velas: rueda plana
+      if(last.some(x=>x===null))continue;
       let so=0,sh=0,sl=0,sc=0;
       mapas.forEach((mm,j)=>{const r=mm[mi];if(r){so+=r[1];sh+=r[2];sl+=r[3];sc+=r[4];}else{const c=last[j][4];so+=c;sh+=c;sl+=c;sc+=c;}});
       const n=activos.length;
@@ -217,6 +222,7 @@ function simular(activos){
       const h=Math.max(o,c,curBase*(1+sh/n/100)),l=Math.min(o,c,curBase*(1+sl/n/100));
       v1.push({dia:t,dia_short:t.slice(5),m:mi,label:lab(mi),o:r2(o),h:r2(h),l:r2(l),c:r2(c)});
     }
+    last.forEach((r,j)=>{if(r)previo[j]=[r[0],r[4],r[4],r[4],r[4]];});
   }
   const sc={'1':v1};
   for(const e of [5,15,30]){
@@ -593,7 +599,8 @@ async function iniciar(){
     DIAS_ENE=p.dias;DIAS=DIAS_ENE;BASE_PAT=p.base;MES_PAT=p.mes;SRC=p.src;
     tit.textContent=p.titulo;
     const F=p.fuentes||{};
-    (p.calcular||[]).forEach(k=>{SRC[k]=srcMes(d.meses[F[k]]);});
+    CALCULADOS=new Set(p.calcular||[]);
+    CALCULADOS.forEach(k=>{SRC[k]=srcMes(d.meses[F[k]]);});
     PCT_JUL=lineaMes(d.meses[F.JUL]);PCT_AGO=lineaMes(d.meses[F.AGO]);PCT_SEP=lineaMes(d.meses[F.SEP]);
     PCT_OCT=lineaMes(d.meses[F.OCT]);PCT_NOV=lineaMes(d.meses[F.NOV]);PCT_DIC=lineaMes(d.meses[F.DIC]);
     PCT_REAL=lineaReal(d.meses[MES_PAT]);
