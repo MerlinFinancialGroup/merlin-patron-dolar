@@ -66,25 +66,25 @@
 </script>
 <meta charset="UTF-8">
 <title>Merlin · Patrón del dólar futuro</title>
-<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700&family=Syne:wght@400;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300&family=DM+Mono:wght@300;400&family=JetBrains+Mono:wght@400;600;700&family=Syne:wght@400;700;800&display=swap" rel="stylesheet">
 <style>
 *{box-sizing:border-box;margin:0;padding:0;}
-html,body{width:100%;height:100%;overflow:hidden;background:#0a0c0f;font-family:'JetBrains Mono',ui-monospace,monospace;font-size:13px;color:#e0e0f0;}
+html,body{width:100%;height:100%;overflow:hidden;background:#0a0c0f;font-family:'Syne',sans-serif;font-size:13px;color:#e0e0f0;}
 #app{display:flex;flex-direction:column;height:100vh;overflow:hidden;}
 .ctrl{display:flex;gap:12px;align-items:center;padding:6px 16px;background:#12151e;border-bottom:1px solid #1e2235;flex-shrink:0;}
-.ctrl label{font-family:'Syne',sans-serif;font-weight:700;font-size:13px;color:#888;text-transform:uppercase;letter-spacing:1px;}
-select{background:#1e2235;color:#e0e0f0;border:1px solid #2a3050;padding:3px 8px;font-family:'JetBrains Mono',ui-monospace,monospace;font-size:13px;border-radius:3px;}
+.ctrl label{font-size:13px;font-weight:700;letter-spacing:1px;text-transform:uppercase;color:#888;}
+select{background:#1e2235;color:#e0e0f0;border:1px solid #2a3050;border-radius:6px;padding:4px 8px;font-family:'JetBrains Mono',monospace;font-size:12px;cursor:pointer;}
 .delta-ctrl{display:flex;gap:8px;align-items:center;padding:5px 16px;background:#0d0f18;border-bottom:1px solid #1e2235;flex-shrink:0;}
-.delta-ctrl label{font-family:'Syne',sans-serif;font-weight:700;font-size:13px;color:#888;text-transform:uppercase;letter-spacing:1px;}
-.delta-ctrl input{background:#1e2235;color:#e0e0f0;border:1px solid #2a3050;padding:3px 8px;font-family:'JetBrains Mono',ui-monospace,monospace;font-size:13px;border-radius:3px;width:130px;}
-.delta-ctrl button{background:#C9960A;color:#000;border:none;padding:4px 14px;font-family:'JetBrains Mono',ui-monospace,monospace;font-size:13px;font-weight:700;border-radius:3px;cursor:pointer;}
+.delta-ctrl label{font-size:13px;font-weight:700;letter-spacing:1px;text-transform:uppercase;color:#888;}
+.delta-ctrl input{background:#1e2235;color:#e0e0f0;border:1px solid #2a3050;border-radius:4px;padding:2px 6px;font-family:'JetBrains Mono',monospace;font-size:11.5px;width:110px;}
+.delta-ctrl button{background:#C9960A;color:#000;border:none;border-radius:4px;padding:4px 8px;font-family:'JetBrains Mono',monospace;font-size:12px;font-weight:700;border-radius:3px;cursor:pointer;}
 .delta-ctrl button:hover{background:#e0a80c;}
-.delta-applied{font-size:12px;color:#26C6A0;margin-left:8px;}
-.chk-label{display:flex;align-items:center;gap:5px;font-family:'JetBrains Mono',ui-monospace,monospace;font-size:12px;font-weight:700;cursor:pointer;user-select:none;}
+.delta-applied{font-size:12.5px;color:#26C6A0;margin-left:8px;}
+.chk-label{display:flex;align-items:center;gap:6px;font-size:12.5px;font-weight:700;cursor:pointer;user-select:none;}
 .chk-label input{width:14px;height:14px;cursor:pointer;accent-color:currentColor;}
 #wrap{flex:1;position:relative;overflow:hidden;}
 #cv{position:absolute;top:0;left:0;width:100%;height:100%;display:block;}
-.tooltip{position:fixed;background:#1a1d2e;border:1px solid #C9960A55;padding:6px 12px;font-family:'JetBrains Mono',ui-monospace,monospace;font-size:12px;
+.tooltip{position:fixed;background:#1a1d2e;border:1px solid #C9960A55;padding:8px 12px;font-size:12px;
   color:#e0e0f0;pointer-events:none;display:none;border-radius:4px;line-height:1.8;z-index:99;}
 .ctrl,.delta-ctrl{white-space:nowrap;overflow:hidden}
 .ctrl>*,.delta-ctrl>*{flex-shrink:0}
@@ -140,7 +140,7 @@ select{background:#1e2235;color:#e0e0f0;border:1px solid #2a3050;padding:3px 8px
     <option value="8">8</option>
     <option value="20">Todos</option>
   </select>
-  <span style="margin-left:20px;color:#888;font-family:'Syne',sans-serif;font-weight:700;font-size:13px;letter-spacing:1px;">PATRONES %:</span>
+  <span style="margin-left:20px;color:#888;font-size:13px;font-weight:700;letter-spacing:1px;">PATRONES %:</span>
   <label class="chk-label" style="color:#4A9EFF;"><input type="checkbox" id="chkJul"> JUL26</label>
   <label class="chk-label" style="color:#E03A4E;"><input type="checkbox" id="chkAgo"> AGO26</label>
   <label class="chk-label" style="color:#26C6A0;"><input type="checkbox" id="chkSep"> SEP26</label>
@@ -148,7 +148,7 @@ select{background:#1e2235;color:#e0e0f0;border:1px solid #2a3050;padding:3px 8px
   <label class="chk-label" style="color:#B388FF;"><input type="checkbox" id="chkNov"> NOV26</label>
   <label class="chk-label" style="color:#FF66CC;"><input type="checkbox" id="chkDic"> DIC26</label>
   <label class="chk-label" id="lblReal" style="color:#FFD700;display:none"><input type="checkbox" id="chkReal" checked> <span id="txtReal">REAL</span></label>
-  <span style="margin-left:16px;color:#888;font-family:'Syne',sans-serif;font-weight:700;font-size:13px;letter-spacing:1px;">VISTA:</span>
+  <span style="margin-left:16px;color:#888;font-size:13px;font-weight:700;letter-spacing:1px;">VISTA:</span>
   <select id="selTipo" style="margin-left:2px;">
     <option value="vela" selected>Velas</option>
     <option value="linea">Línea</option>
@@ -160,14 +160,14 @@ select{background:#1e2235;color:#e0e0f0;border:1px solid #2a3050;padding:3px 8px
   <input type="number" id="deltaVal" placeholder="Precio cierre" step="0.5"/>
   <button onclick="aplicarDelta()">Aplicar</button>
   <span class="delta-applied" id="deltaMsg"></span>
-  <span style="margin-left:24px;color:#C9960A;font-family:'Syne',sans-serif;font-size:13px;font-weight:700;letter-spacing:1px;">SIMULACIÓN CON:</span>
+  <span style="margin-left:24px;color:#C9960A;font-size:13px;font-weight:700;letter-spacing:1px;">SIMULACIÓN CON:</span>
   <label class="chk-label" style="color:#4A9EFF;"><input type="checkbox" id="simJUL" checked> JUL26</label>
   <label class="chk-label" style="color:#E03A4E;"><input type="checkbox" id="simAGO" checked> AGO26</label>
   <label class="chk-label" style="color:#26C6A0;"><input type="checkbox" id="simSEP" checked> SEP26</label>
   <label class="chk-label" style="color:#FF9F1C;"><input type="checkbox" id="simOCT" checked> OCT26</label>
   <label class="chk-label" style="color:#B388FF;"><input type="checkbox" id="simNOV" checked> NOV26</label>
   <label class="chk-label" style="color:#FF66CC;"><input type="checkbox" id="simDIC"> DIC26</label>
-  <span id="simMsg" style="margin-left:14px;font-size:12px;"></span>
+  <span id="simMsg" style="margin-left:14px;font-family:'JetBrains Mono',monospace;font-size:12px;"></span>
 </div>
 <div id="wrap"><canvas id="cv"></canvas></div>
 </div>
@@ -352,7 +352,7 @@ function draw(){
     const y=yOf(v),mayor=Math.abs(Math.round(v/(paso*5))*(paso*5)-v)<1e-6;
     ctx.strokeStyle=mayor?'rgba(255,255,255,0.30)':'rgba(255,255,255,0.15)';ctx.lineWidth=1;
     ctx.beginPath();ctx.moveTo(PAD.l,y);ctx.lineTo(W-PAD.r,y);ctx.stroke();
-    ctx.fillStyle=mayor?'#ffffff':'#c8c8d8';ctx.font=(mayor?'bold ':'')+'12px "JetBrains Mono", monospace';
+    ctx.fillStyle=mayor?'#ffffff':'#c8c8d8';ctx.font=(mayor?'bold ':'')+'13px "Courier New",monospace';
     const txt=paso<1?v.toFixed(1):v.toFixed(paso%1?1:0);
     ctx.textAlign='right';ctx.fillText(txt,PAD.l-6,y+4);
     ctx.textAlign='left';ctx.fillText(txt,W-PAD.r+6,y+4);
@@ -369,9 +369,9 @@ function draw(){
       ctx.strokeStyle='rgba(201,150,10,0.45)';ctx.lineWidth=1;ctx.setLineDash([4,4]);
       ctx.beginPath();ctx.moveTo(x,PAD.t);ctx.lineTo(x,H-PAD.b);ctx.stroke();
       ctx.setLineDash([]);
-      ctx.fillStyle='#C9960A';ctx.font='bold 13px "JetBrains Mono", monospace';ctx.textAlign='center';
+      ctx.fillStyle='#C9960A';ctx.font='bold 13px "Courier New",monospace';ctx.textAlign='center';
       ctx.fillText(v.dia_short,x,H-PAD.b+20);
-      ctx.font='bold 10px "JetBrains Mono", monospace';
+      ctx.font='bold 10px "Courier New",monospace';
       const op=OPENS[v.dia];if(op&&!NO_SIM)ctx.fillText('A:$'+op,x,PAD.t-8);
       if(deltas[v.dia]!==undefined){
         ctx.fillStyle=deltas[v.dia]>=0?'#26C6A0':'#FF6B8A';
@@ -449,7 +449,7 @@ function draw(){
       const yPc=v=>yOf(BASE_SIM*(1+v/100));
 
       // Eje derecho %
-      ctx.textAlign='left';ctx.font='bold 10px "JetBrains Mono", monospace';
+      ctx.textAlign='left';ctx.font='bold 10px "Courier New",monospace';
       for(let i=0;i<=5;i++){
         const v=pcMin+(pcMax-pcMin)*i/5;
         ctx.fillStyle='#888';
@@ -494,7 +494,7 @@ function draw(){
     }
     ctx.stroke();
     const u=pRealG[pRealG.length-1],pu=BASE_SIM*(1+u.pct/100);
-    ctx.fillStyle='#FFD700';ctx.font='bold 13px "JetBrains Mono", monospace';ctx.textAlign='left';
+    ctx.fillStyle='#FFD700';ctx.font='bold 13px "Courier New",monospace';ctx.textAlign='left';
     ctx.fillText(MES_PAT+' $'+pu.toFixed(1),Math.min(u.x+6,W-PAD.r-110),yR(u.pct)-6);
   }
 
