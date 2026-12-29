@@ -1,0 +1,517 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<title>Merlin · Patrón del dólar futuro</title>
+<link href="https://fonts.googleapis.com/css2?family=Satisfy&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0;}
+html,body{width:100%;height:100%;overflow:hidden;background:#0a0c0f;font-family:'Courier New',monospace;color:#e0e0f0;}
+#app{display:flex;flex-direction:column;height:100vh;overflow:hidden;}
+.header{display:flex;align-items:center;gap:18px;padding:6px 18px;background:#1a1710;border-bottom:1px solid #3a2e0a;flex-shrink:0;}
+.emblem{position:relative;width:46px;height:46px;flex-shrink:0;}
+.emblem-ring{position:absolute;inset:-2px;border-radius:50%;border:1.5px solid #C9960A;box-shadow:0 0 8px rgba(201,150,10,0.4);z-index:4;pointer-events:none;}
+.owl-svg{position:absolute;inset:0;width:100%;height:100%;border-radius:50%;overflow:hidden;}
+.text-col{display:flex;flex-direction:column;}
+.brand{font-family:'Satisfy',cursive;font-size:26px;color:#C9960A;letter-spacing:2px;line-height:1;}
+.hr{height:1px;background:linear-gradient(to right,#C9960A 60%,transparent);margin:3px 0;}
+.sub{font-family:'Satisfy',cursive;font-size:10px;color:#C9960A;letter-spacing:2px;}
+.tag{font-family:Georgia,serif;font-size:8px;font-style:italic;color:#7a5a10;letter-spacing:2px;margin-top:3px;}
+.chart-title{margin-left:auto;font-size:11px;color:#888;font-weight:bold;letter-spacing:1px;}
+.ctrl{display:flex;gap:12px;align-items:center;padding:6px 16px;background:#12151e;border-bottom:1px solid #1e2235;flex-shrink:0;}
+.ctrl label{font-size:11px;color:#888;text-transform:uppercase;letter-spacing:1px;}
+select{background:#1e2235;color:#e0e0f0;border:1px solid #2a3050;padding:3px 8px;font-size:11px;border-radius:3px;}
+.delta-ctrl{display:flex;gap:8px;align-items:center;padding:5px 16px;background:#0d0f18;border-bottom:1px solid #1e2235;flex-shrink:0;}
+.delta-ctrl label{font-size:11px;color:#888;text-transform:uppercase;letter-spacing:1px;}
+.delta-ctrl input{background:#1e2235;color:#e0e0f0;border:1px solid #2a3050;padding:3px 8px;font-size:11px;border-radius:3px;width:90px;}
+.delta-ctrl button{background:#C9960A;color:#000;border:none;padding:4px 14px;font-size:11px;font-weight:bold;border-radius:3px;cursor:pointer;}
+.delta-ctrl button:hover{background:#e0a80c;}
+.delta-applied{font-size:11px;color:#26C6A0;margin-left:8px;}
+.chk-label{display:flex;align-items:center;gap:5px;font-size:11px;font-weight:bold;cursor:pointer;user-select:none;}
+.chk-label input{width:14px;height:14px;cursor:pointer;accent-color:currentColor;}
+#wrap{flex:1;position:relative;overflow:hidden;}
+#cv{position:absolute;top:0;left:0;width:100%;height:100%;display:block;}
+.tooltip{position:fixed;background:#1a1d2e;border:1px solid #C9960A55;padding:6px 12px;font-size:12px;
+  color:#e0e0f0;pointer-events:none;display:none;border-radius:4px;line-height:1.8;z-index:99;}
+</style>
+</head>
+<body>
+<div id="app">
+
+<div class="header">
+  <div class="emblem"><div class="emblem-ring"></div><svg class="owl-svg" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+  <defs>
+    <radialGradient id="moon" cx="42%" cy="38%" r="55%">
+      <stop offset="0%" stop-color="#F5D26E"/>
+      <stop offset="45%" stop-color="#D4A020"/>
+      <stop offset="75%" stop-color="#9A6F08"/>
+      <stop offset="100%" stop-color="#6B4A00"/>
+    </radialGradient>
+    <clipPath id="circle"><circle cx="100" cy="100" r="100"/></clipPath>
+  </defs>
+  <circle cx="100" cy="100" r="100" fill="url(#moon)"/>
+  <g clip-path="url(#circle)">
+    <g transform="translate(67,122) scale(0.33)">
+      <path d="M 10.85,7.09 L 8.98,9.27 L 8.98,14.35 L 15.33,30.32 L 15.33,34.68 L 9.36,46.66 L 7.49,59.01 L 8.61,84.78 L 12.34,91.68 L 6.00,124.36 L 8.61,151.95 L 14.58,168.65 L 22.41,181.72 L 38.08,198.78 L 46.29,205.68 L 53.75,208.59 L 54.49,216.21 L 51.51,220.57 L 51.13,231.82 L 57.85,234.00 L 147.00,233.27 L 148.87,231.82 L 147.37,208.59 L 165.28,194.79 L 177.59,180.99 L 184.30,169.01 L 190.64,151.95 L 189.90,92.77 L 191.76,77.52 L 194.00,72.80 L 194.00,60.46 L 190.64,43.03 L 185.05,35.41 L 185.42,28.15 L 190.27,19.07 L 189.90,7.82 L 187.66,6.00 L 128.72,6.73 L 122.75,11.81 L 83.96,12.54 L 75.75,11.45 L 70.53,7.45 L 65.68,6.36 Z" fill="#111"/>
+      <circle cx="62" cy="78" r="32" fill="#F5D26E"/>
+      <circle cx="62" cy="78" r="17" fill="#111"/>
+      <circle cx="138" cy="78" r="32" fill="#F5D26E"/>
+      <circle cx="138" cy="78" r="17" fill="#111"/>
+    </g>
+  </g>
+</svg></div>
+  <div class="text-col">
+    <div class="brand">Merlin</div>
+    <div class="hr"></div>
+    <div class="sub">Financial Group</div>
+    <div class="hr" style="opacity:.4;margin-top:4px;margin-bottom:3px;"></div>
+    <div class="tag">Market Intelligence &amp; Strategy</div>
+  </div>
+  <div class="chart-title" id="titulo">Cargando…</div>
+</div>
+<div class="ctrl">
+  <label>Desde:</label><select id="selDia"></select>
+  <label>Escala:</label>
+  <select id="selEsc">
+    <option value="1">1 min</option>
+    <option value="5" selected>5 min</option>
+    <option value="15">15 min</option>
+    <option value="30">30 min</option>
+  </select>
+  <label>Días:</label>
+  <select id="selDias">
+    <option value="3">3</option>
+    <option value="5" selected>5</option>
+    <option value="8">8</option>
+    <option value="20">Todos</option>
+  </select>
+  <span style="margin-left:20px;color:#555;font-size:10px;">PATRONES %:</span>
+  <label class="chk-label" style="color:#4A9EFF;"><input type="checkbox" id="chkJul"> JUL26</label>
+  <label class="chk-label" style="color:#E03A4E;"><input type="checkbox" id="chkAgo"> AGO26</label>
+  <label class="chk-label" style="color:#26C6A0;"><input type="checkbox" id="chkSep"> SEP26</label>
+  <label class="chk-label" style="color:#FF9F1C;"><input type="checkbox" id="chkOct"> OCT26</label>
+  <label class="chk-label" style="color:#B388FF;"><input type="checkbox" id="chkNov"> NOV26</label>
+  <label class="chk-label" style="color:#FF66CC;"><input type="checkbox" id="chkDic"> DIC26</label>
+  <label class="chk-label" id="lblReal" style="color:#FFD700;display:none"><input type="checkbox" id="chkReal" checked> <span id="txtReal">REAL</span></label>
+  <span style="margin-left:16px;color:#555;font-size:10px;">VISTA:</span>
+  <select id="selTipo" style="margin-left:2px;">
+    <option value="vela" selected>Velas</option>
+    <option value="linea">Línea</option>
+  </select>
+</div>
+<div class="delta-ctrl">
+  <label>Corrección cierre:</label>
+  <select id="deltaDia"></select>
+  <input type="number" id="deltaVal" placeholder="Precio cierre" step="0.5"/>
+  <button onclick="aplicarDelta()">Aplicar</button>
+  <span class="delta-applied" id="deltaMsg"></span>
+  <span style="margin-left:24px;color:#C9960A;font-size:11px;font-weight:bold;letter-spacing:1px;">SIMULACIÓN CON:</span>
+  <label class="chk-label" style="color:#4A9EFF;"><input type="checkbox" id="simJUL" checked> JUL26</label>
+  <label class="chk-label" style="color:#E03A4E;"><input type="checkbox" id="simAGO" checked> AGO26</label>
+  <label class="chk-label" style="color:#26C6A0;"><input type="checkbox" id="simSEP" checked> SEP26</label>
+  <label class="chk-label" style="color:#FF9F1C;"><input type="checkbox" id="simOCT" checked> OCT26</label>
+  <label class="chk-label" style="color:#B388FF;"><input type="checkbox" id="simNOV" checked> NOV26</label>
+  <label class="chk-label" style="color:#FF66CC;"><input type="checkbox" id="simDIC"> DIC26</label>
+  <span id="simMsg" style="margin-left:14px;font-size:12px;"></span>
+</div>
+<div id="wrap"><canvas id="cv"></canvas></div>
+</div>
+<div class="tooltip" id="tt"></div>
+<script>
+let DIAS_ENE=[];
+let DIAS=[];
+let NO_SIM=false;
+let PCT_JUL=[];
+let PCT_AGO=[];
+let PCT_SEP=[];
+let pRealG=[];
+let PCT_REAL=[];
+let PCT_DIC=[];
+let PCT_NOV=[];
+let PCT_OCT=[];
+let PCT_SIM=[];
+const deltas={};
+let SRC={};
+const MESES=['JUL','AGO','SEP','OCT','NOV','DIC'];
+let BASE_PAT=0, MES_PAT='';
+function lab(m){return String(Math.floor(m/60)).padStart(2,'0')+':'+String(m%60).padStart(2,'0');}
+function r2(v){return Math.round(v*100)/100;}
+function simular(activos){
+  const v1=[];
+  let curBase=BASE_PAT;
+  for(const t of DIAS_ENE){
+    if(t===DIAS_ENE[10]&&v1.length) curBase=v1[v1.length-1].c;
+    const mapas=activos.map(k=>{const mm={};(SRC[k][t]||[]).forEach(r=>mm[r[0]]=r);return mm;});
+    const last=activos.map(()=>null);
+    for(let mi=603;mi<=899;mi++){
+      let hay=false;
+      mapas.forEach((mm,j)=>{if(mm[mi]){last[j]=mm[mi];hay=true;}});
+      if(!hay||last.some(x=>x===null))continue;
+      let so=0,sh=0,sl=0,sc=0;
+      mapas.forEach((mm,j)=>{const r=mm[mi];if(r){so+=r[1];sh+=r[2];sl+=r[3];sc+=r[4];}else{const c=last[j][4];so+=c;sh+=c;sl+=c;sc+=c;}});
+      const n=activos.length;
+      const o=curBase*(1+so/n/100),c=curBase*(1+sc/n/100);
+      const h=Math.max(o,c,curBase*(1+sh/n/100)),l=Math.min(o,c,curBase*(1+sl/n/100));
+      v1.push({dia:t,dia_short:t.slice(5),m:mi,label:lab(mi),o:r2(o),h:r2(h),l:r2(l),c:r2(c)});
+    }
+  }
+  const sc={'1':v1};
+  for(const e of [5,15,30]){
+    const g=new Map();
+    for(const v of v1){const k=v.dia+'_'+Math.floor(v.m/e)*e;if(!g.has(k))g.set(k,[]);g.get(k).push(v);}
+    sc[String(e)]=[...g.values()].map(vs=>{const b=Math.floor(vs[0].m/e)*e;return{dia:vs[0].dia,dia_short:vs[0].dia_short,m:b,label:lab(b),
+      o:vs[0].o,h:Math.max(...vs.map(x=>x.h)),l:Math.min(...vs.map(x=>x.l)),c:vs[vs.length-1].c};});
+  }
+  const op={};v1.forEach(v=>{if(op[v.dia]===undefined)op[v.dia]=v.o;});
+  return {sc,op};
+}
+let SCALES={},OPENS={};
+function recalcular(){
+  const activos=MESES.filter(k=>document.getElementById('sim'+k).checked);
+  const msg=document.getElementById('simMsg');
+  if(!activos.length){
+    // sin meses: no hay simulación ni velas; quedan las líneas de patrones
+    NO_SIM=true;
+    SCALES=simular(MESES).sc;OPENS={};          // solo para la estructura del eje
+    for(const k in deltas)delete deltas[k];
+    ['chkJul','chkAgo','chkSep','chkOct','chkNov','chkDic'].forEach(id=>document.getElementById(id).checked=true);
+    msg.innerHTML='<b style="color:#FF6B8A">Sin meses tildados: no hay simulación.</b> Se muestran los DLR de cada mes en %.';
+    return;
+  }
+  const r=simular(activos);
+  NO_SIM=false;
+  SCALES=r.sc;OPENS=r.op;
+  for(const k in deltas)delete deltas[k];
+  document.getElementById('deltaMsg').textContent='';
+  const v=SCALES['1'];
+  const mn=v.reduce((a,b)=>b.l<a.l?b:a),mx=v.reduce((a,b)=>b.h>a.h?b:a),u=v[v.length-1];
+  const pc=(u.c/BASE_PAT-1)*100;
+  msg.style.color='#e0e0f0';
+  msg.innerHTML=`Cierre <b>$${u.c.toFixed(2)}</b> (<b style="color:${pc>=0?'#26C6A0':'#FF6B8A'}">${pc>=0?'+':''}${pc.toFixed(2)}%</b>) · Mín <b>$${mn.l.toFixed(2)}</b> ${mn.dia.slice(8)}/${mn.dia.slice(5,7)} · Máx <b>$${mx.h.toFixed(2)}</b> ${mx.dia.slice(8)}/${mx.dia.slice(5,7)}`;
+}
+const selDia=document.getElementById('selDia');
+const deltaDiaEl=document.getElementById('deltaDia');
+function llenarDias(){
+  [selDia,deltaDiaEl].forEach(sel=>{sel.innerHTML='';});
+  DIAS.forEach(d=>{
+    [selDia,deltaDiaEl].forEach(sel=>{
+      const o=document.createElement('option');
+      o.value=d;o.textContent=d.slice(5)+'/'+d.slice(0,4);sel.appendChild(o);
+    });
+  });
+}
+function round2(v){return Math.round(v*100)/100;}
+function aplicarDelta(){
+  const dia=deltaDiaEl.value;
+  const cierreReal=parseFloat(document.getElementById('deltaVal').value);
+  if(isNaN(cierreReal))return;
+  const v1=SCALES['1'].filter(v=>v.dia===dia);
+  if(!v1.length)return;
+  const delta=cierreReal-v1[v1.length-1].c;
+  deltas[dia]=delta;
+  const diasAfter=DIAS.slice(DIAS.indexOf(dia)+1);
+  for(const esc of ['1','5','15','30']){
+    SCALES[esc]=SCALES[esc].map(v=>diasAfter.includes(v.dia)
+      ?{...v,o:round2(v.o+delta),h:round2(v.h+delta),l:round2(v.l+delta),c:round2(v.c+delta)}:v);
+  }
+  diasAfter.forEach(d=>{OPENS[d]=round2(OPENS[d]+delta);});
+  document.getElementById('deltaMsg').textContent=
+    `✓ ${dia.slice(5)}: ${cierreReal} | Δ${delta>0?'+':''}${delta.toFixed(2)} → ${diasAfter.length} días`;
+  draw();
+}
+const cv=document.getElementById('cv');
+const wrap=document.getElementById('wrap');
+const tt=document.getElementById('tt');
+const dpr=devicePixelRatio||1;
+function getVelas(startDia,nDias,esc){
+  const all=SCALES[esc]||[];
+  const endDia=DIAS[Math.min(DIAS.indexOf(startDia)+nDias,DIAS.length)-1];
+  return all.filter(v=>v.dia>=startDia&&v.dia<=endDia);
+}
+function draw(){
+  const W=wrap.clientWidth,H=wrap.clientHeight;
+  cv.width=W*dpr;cv.height=H*dpr;
+  cv.style.width=W+'px';cv.style.height=H+'px';
+  const ctx=cv.getContext('2d');ctx.scale(dpr,dpr);
+  const esc=document.getElementById('selEsc').value;
+  const startDia=selDia.value;
+  const nDias=parseInt(document.getElementById('selDias').value);
+  const velas=getVelas(startDia,nDias,esc);
+  if(!velas.length)return;
+  const PAD={l:80,r:130,t:30,b:50};
+  const CW=W-PAD.l-PAD.r,CH=H-PAD.t-PAD.b,N=velas.length;
+  const BASE_SIM=BASE_PAT;
+  const prices=NO_SIM?[]:velas.flatMap(v=>[v.h,v.l]);
+
+  // Si hay patrones % activos, incluir sus precios equivalentes en el rango
+  const _sJ=document.getElementById('chkJul').checked;
+  const _sA=document.getElementById('chkAgo').checked;
+  const _sS=document.getElementById('chkSep').checked;
+  const _sC=document.getElementById('chkOct').checked;
+  const _sN=document.getElementById('chkNov').checked;
+  const _sD=document.getElementById('chkDic').checked;
+  const _sR=document.getElementById('chkReal').checked;
+  if(_sJ||_sA||_sS||_sC||_sN||_sD||_sR){
+    const diasVis=new Set(velas.map(v=>v.dia));
+    const addPct=pts=>{
+      for(const p of pts){
+        if(diasVis.has(p.dia)) prices.push(BASE_SIM*(1+p.pct/100));
+      }
+    };
+    if(_sJ) addPct(PCT_JUL);
+    if(_sA) addPct(PCT_AGO);
+    if(_sS) addPct(PCT_SEP);
+    if(_sC) addPct(PCT_OCT);
+    if(_sN) addPct(PCT_NOV);
+    if(_sD) addPct(PCT_DIC);
+    if(_sR) addPct(PCT_REAL);
+  }
+
+  if(!prices.length) velas.forEach(v=>prices.push(v.h,v.l));
+  const pMin=Math.min(...prices),pMax=Math.max(...prices);
+  const pad=(pMax-pMin)*0.05;
+  const yMin=pMin-pad,yMax=pMax+pad;
+  // ── Eje X por TIEMPO: cada día mismo ancho (10:03–14:59) ──
+  const SPD=297, escN=parseInt(esc);
+  const i0=DIAS.indexOf(startDia);
+  const diasView=DIAS.slice(i0,Math.min(i0+nDias,DIAS.length));
+  const dPos={};diasView.forEach((d,k)=>dPos[d]=k);
+  const TOT=diasView.length*SPD;
+  const xT=(dia,m)=>PAD.l+(dPos[dia]*SPD+Math.max(0,Math.min(SPD,m-603)))/TOT*CW;
+  const xOf=i=>xT(velas[i].dia,velas[i].m+escN/2);
+  const yOf=v=>PAD.t+(1-(v-yMin)/(yMax-yMin))*CH;
+  const cW=Math.max(1,CW/TOT*escN*0.7);
+  ctx.globalAlpha=1;ctx.fillStyle='#0a0c0f';ctx.fillRect(0,0,W,H);
+  // ── Cuadrícula horizontal: paso "redondo" con ~18 líneas, mayores cada 5 ──
+  const rango=yMax-yMin,objetivo=Math.max(8,Math.floor(CH/24));
+  const pasos=[0.5,1,2,2.5,5,10,20,25,50];
+  let paso=pasos.find(s=>rango/s<=objetivo)||50;
+  const g0=Math.ceil(yMin/paso)*paso;
+  for(let v=g0;v<=yMax+1e-9;v+=paso){
+    const y=yOf(v),mayor=Math.abs(Math.round(v/(paso*5))*(paso*5)-v)<1e-6;
+    ctx.strokeStyle=mayor?'rgba(255,255,255,0.30)':'rgba(255,255,255,0.15)';ctx.lineWidth=1;
+    ctx.beginPath();ctx.moveTo(PAD.l,y);ctx.lineTo(W-PAD.r,y);ctx.stroke();
+    ctx.fillStyle=mayor?'#ffffff':'#c8c8d8';ctx.font=(mayor?'bold ':'')+'12px Courier New';
+    const txt=paso<1?v.toFixed(1):v.toFixed(paso%1?1:0);
+    ctx.textAlign='right';ctx.fillText(txt,PAD.l-6,y+4);
+    ctx.textAlign='left';ctx.fillText(txt,W-PAD.r+6,y+4);
+  }
+  // marco de los ejes verticales
+  ctx.strokeStyle='rgba(201,150,10,0.6)';ctx.lineWidth=1.2;
+  ctx.beginPath();ctx.moveTo(PAD.l,PAD.t);ctx.lineTo(PAD.l,H-PAD.b);ctx.moveTo(W-PAD.r,PAD.t);ctx.lineTo(W-PAD.r,H-PAD.b);ctx.stroke();
+  for(const dd of diasView){
+    const v={dia:dd,dia_short:dd.slice(5)};
+    {
+      const x=xT(dd,603);
+      ctx.strokeStyle='rgba(255,255,255,0.07)';ctx.lineWidth=1;
+      for(const hm of [660,720,780,840]){const xh=xT(dd,hm);ctx.beginPath();ctx.moveTo(xh,PAD.t);ctx.lineTo(xh,H-PAD.b);ctx.stroke();}
+      ctx.strokeStyle='rgba(201,150,10,0.45)';ctx.lineWidth=1;ctx.setLineDash([4,4]);
+      ctx.beginPath();ctx.moveTo(x,PAD.t);ctx.lineTo(x,H-PAD.b);ctx.stroke();
+      ctx.setLineDash([]);
+      ctx.fillStyle='#C9960A';ctx.font='bold 13px Courier New';ctx.textAlign='center';
+      ctx.fillText(v.dia_short,x,H-PAD.b+20);
+      ctx.font='bold 10px Courier New';
+      const op=OPENS[v.dia];if(op&&!NO_SIM)ctx.fillText('A:$'+op,x,PAD.t-8);
+      if(deltas[v.dia]!==undefined){
+        ctx.fillStyle=deltas[v.dia]>=0?'#26C6A0':'#FF6B8A';
+        ctx.fillText((deltas[v.dia]>0?'+':'')+deltas[v.dia].toFixed(1),x,PAD.t+14);
+      }
+    }
+  }
+  function dibujarSerie(){
+    ctx.globalAlpha=1;
+    const tipoVista=document.getElementById('selTipo').value;
+    if(tipoVista==='linea'){
+      ctx.strokeStyle='#FFFFFF';
+      ctx.lineWidth=2;
+      ctx.globalAlpha=1;
+      ctx.beginPath();
+      ctx.moveTo(xOf(0),yOf(velas[0].c));
+      for(let i=1;i<N;i++){
+        if(velas[i].dia!==velas[i-1].dia){ctx.stroke();ctx.beginPath();ctx.moveTo(xOf(i),yOf(velas[i].c));}
+        else ctx.lineTo(xOf(i),yOf(velas[i].c));
+      }
+      ctx.stroke();
+    } else {
+      for(let i=0;i<N;i++){
+        const v=velas[i],x=xOf(i);
+        const col=v.c>=v.o?'#26C6A0':'#FF4466';
+        ctx.strokeStyle=col;ctx.lineWidth=1;
+        ctx.beginPath();ctx.moveTo(x,yOf(v.h));ctx.lineTo(x,yOf(v.l));ctx.stroke();
+        const y1=Math.min(yOf(v.o),yOf(v.c)),bH=Math.abs(yOf(v.c)-yOf(v.o))||1;
+        ctx.fillStyle=col;ctx.fillRect(x-cW/2,y1,cW,bH);
+      }
+      ctx.globalAlpha=1;
+    }
+  }
+  // ── Líneas de patrones en % (eje derecho) ──
+  const showJul=document.getElementById('chkJul').checked;
+  const showAgo=document.getElementById('chkAgo').checked;
+  const showSep=document.getElementById('chkSep').checked;
+  const showOctP=document.getElementById('chkOct').checked;
+  const showNovP=document.getElementById('chkNov').checked;
+  const showDicP=document.getElementById('chkDic').checked;
+  const showReal=document.getElementById('chkReal').checked;
+  pRealG=[];
+  const showSim=false;
+
+  if(showJul||showAgo||showSep||showOctP||showNovP||showDicP||showReal||showSim){
+    // Mapear día+minuto → índice de vela visible
+    const idxMap={};
+    velas.forEach((v,i)=>{ idxMap[v.dia+'_'+v.m]=i; });
+
+    // Filtrar puntos % que caen en el rango visible
+    function filtrarPts(pts){
+      const out=[];
+      for(const p of pts){
+        if(dPos[p.dia]===undefined) continue;
+        out.push({x:xT(p.dia,p.m),pct:p.pct,dia:p.dia});
+      }
+      return out;
+    }
+
+    const pJul=showJul?filtrarPts(PCT_JUL):[];
+    const pAgo=showAgo?filtrarPts(PCT_AGO):[];
+    const pSep=showSep?filtrarPts(PCT_SEP):[];
+    const pOctP=showOctP?filtrarPts(PCT_OCT):[];
+    const pNovP=showNovP?filtrarPts(PCT_NOV):[];
+    const pDicP=showDicP?filtrarPts(PCT_DIC):[];
+    const pReal=showReal?filtrarPts(PCT_REAL):[];
+    pRealG=pReal;
+    const pSim=showSim?filtrarPts(PCT_SIM):[];
+    const allPct=[...pJul,...pAgo,...pSep,...pOctP,...pNovP,...pDicP,...pReal,...pSim].map(p=>p.pct);
+
+    if(allPct.length){
+      // Eje % ANCLADO al eje de precio: 0% ↔ BASE_SIM, misma escala relativa
+      const pcMin=(yMin-BASE_SIM)/BASE_SIM*100;
+      const pcMax=(yMax-BASE_SIM)/BASE_SIM*100;
+      const yPc=v=>yOf(BASE_SIM*(1+v/100));
+
+      // Eje derecho %
+      ctx.textAlign='left';ctx.font='bold 10px Courier New';
+      for(let i=0;i<=5;i++){
+        const v=pcMin+(pcMax-pcMin)*i/5;
+        ctx.fillStyle='#888';
+        ctx.fillText((v>0?'+':'')+v.toFixed(2)+'%',W-PAD.r+70,yPc(v)+3);
+      }
+      // Línea cero %
+      if(pcMin<0&&pcMax>0){
+        ctx.strokeStyle='rgba(255,255,255,0.12)';ctx.lineWidth=1;ctx.setLineDash([5,4]);
+        ctx.beginPath();ctx.moveTo(PAD.l,yPc(0));ctx.lineTo(W-PAD.r,yPc(0));ctx.stroke();
+        ctx.setLineDash([]);
+      }
+
+      function drawPct(pts,color){
+        if(pts.length<2)return;
+        ctx.strokeStyle=color;ctx.globalAlpha=0.85;ctx.lineWidth=1.4;
+        ctx.beginPath();
+        ctx.moveTo(pts[0].x,yPc(pts[0].pct));
+        for(let k=1;k<pts.length;k++){
+          if(pts[k].dia!==pts[k-1].dia){ctx.stroke();ctx.beginPath();ctx.moveTo(pts[k].x,yPc(pts[k].pct));}
+          else ctx.lineTo(pts[k].x,yPc(pts[k].pct));
+        }
+        ctx.stroke();ctx.globalAlpha=1;
+      }
+      drawPct(pJul,'#4A9EFF');
+      drawPct(pAgo,'#E03A4E');
+      drawPct(pSep,'#26C6A0');
+      drawPct(pOctP,'#FF9F1C');
+      drawPct(pNovP,'#B388FF');
+      drawPct(pDicP,'#FF66CC');
+      drawPct(pSim,'#FF6B8A');
+    }
+  }
+
+  if(!NO_SIM) dibujarSerie();
+  if(showReal&&typeof pRealG!=='undefined'&&pRealG.length>1){
+    const yR=v=>yOf(BASE_SIM*(1+v/100));
+    ctx.strokeStyle='#FFD700';ctx.lineWidth=2.4;ctx.globalAlpha=1;
+    ctx.beginPath();ctx.moveTo(pRealG[0].x,yR(pRealG[0].pct));
+    for(let k=1;k<pRealG.length;k++){
+      if(pRealG[k].dia!==pRealG[k-1].dia){ctx.stroke();ctx.beginPath();ctx.moveTo(pRealG[k].x,yR(pRealG[k].pct));}
+      else ctx.lineTo(pRealG[k].x,yR(pRealG[k].pct));
+    }
+    ctx.stroke();
+    const u=pRealG[pRealG.length-1],pu=BASE_SIM*(1+u.pct/100);
+    ctx.fillStyle='#FFD700';ctx.font='bold 13px Courier New';ctx.textAlign='left';
+    ctx.fillText(MES_PAT+' $'+pu.toFixed(1),Math.min(u.x+6,W-PAD.r-110),yR(u.pct)-6);
+  }
+
+  cv._velas=velas;cv._N=N;cv._CW=CW;cv._PAD=PAD;cv._xs=velas.map((v,i)=>xOf(i));cv._W=W;
+}
+cv.addEventListener('mousemove',e=>{
+  if(!cv._velas||NO_SIM){tt.style.display='none';return;}
+  const rect=cv.getBoundingClientRect();
+  const mx=e.clientX-rect.left;
+  if(mx<cv._PAD.l||mx>cv._W-cv._PAD.r){tt.style.display='none';return;}
+  let i=0,bd=Infinity;cv._xs.forEach((x,k)=>{const d=Math.abs(x-mx);if(d<bd){bd=d;i=k;}});
+  const v=cv._velas[i];
+  tt.style.display='block';
+  tt.style.left=(e.clientX+16)+'px';tt.style.top=(e.clientY-10)+'px';
+  tt.innerHTML=`<b style="color:#C9960A">${v.dia} ${v.label}</b><br>
+    O:<b>${v.o.toFixed(2)}</b> H:<b style="color:#26C6A0">${v.h.toFixed(2)}</b> L:<b style="color:#FF4466">${v.l.toFixed(2)}</b> C:<b>${v.c.toFixed(2)}</b>
+    ${deltas[v.dia]!==undefined?'<br><span style="color:'+(deltas[v.dia]>=0?'#26C6A0':'#FF6B8A')+'">Δ'+(deltas[v.dia]>0?'+':'')+deltas[v.dia].toFixed(2)+'</span>':''}`;
+});
+cv.addEventListener('mouseleave',()=>tt.style.display='none');
+['selDia','selEsc','selDias','chkJul','chkAgo','chkSep','chkOct','chkNov','chkDic','chkReal','selTipo'].forEach(id=>document.getElementById(id).addEventListener('change',draw));
+MESES.forEach(k=>document.getElementById('sim'+k).addEventListener('change',()=>{recalcular();draw();}));
+// ─── Datos: la base del servidor (velas de 1 min de cada mes) y el patrón vigente ─────────────────
+// Línea de cada mes real en "Patrones %": los días de semana desde su primera hasta su última rueda; los
+// feriados quedan vacíos. El primer día cae en la primera rueda del patrón y el último en la última; si
+// sobran días se sacan del medio (nunca un feriado), sin repetir ninguno.
+function rueda(velas){return (velas||[]).filter(r=>r[0]>=603&&r[0]<=899);}
+function lineaMes(dias){
+  const fechas=Object.keys(dias||{}).filter(d=>rueda(dias[d]).length).sort();
+  if(!fechas.length)return [];
+  const o0=rueda(dias[fechas[0]])[0][1];
+  const hay=new Set(fechas),sl=[];
+  for(let a=new Date(fechas[0]+'T12:00:00Z'),b=new Date(fechas[fechas.length-1]+'T12:00:00Z');a<=b;a.setUTCDate(a.getUTCDate()+1)){
+    const wd=a.getUTCDay();if(wd===0||wd===6)continue;
+    const d=a.toISOString().slice(0,10);sl.push({d,tr:hay.has(d)});
+  }
+  const N=DIAS_ENE.length;
+  while(sl.length>N){
+    const mid=(sl.length-1)/2;let best=-1;
+    for(let i=1;i<sl.length-1;i++) if(sl[i].tr&&(best<0||Math.abs(i-mid)<Math.abs(best-mid)))best=i;
+    if(best<0)break;
+    sl.splice(best,1);
+  }
+  const pts=[];
+  sl.forEach((s,i)=>{
+    if(!s.tr)return;
+    const j=(i===sl.length-1)?N-1:i;
+    if(j>=N)return;
+    rueda(dias[s.d]).forEach(r=>pts.push({x:j*300+(r[0]-603),pct:Math.round((r[4]/o0-1)*1e6)/1e4,dia:DIAS_ENE[j],m:r[0]}));
+  });
+  return pts;
+}
+// El mes del patrón, operado de verdad: cada rueda en su fecha, en precio (0% = la base del patrón)
+function lineaReal(dias){
+  const pts=[];
+  DIAS_ENE.forEach((d,j)=>rueda((dias||{})[d]).forEach(r=>pts.push({x:j*300+(r[0]-603),pct:Math.round((r[4]/BASE_PAT-1)*1e6)/1e4,dia:d,m:r[0]})));
+  return pts;
+}
+async function iniciar(){
+  const tit=document.getElementById('titulo');
+  try{
+    const stoken=new URLSearchParams(location.search).get('stoken')||'';
+    const r=await fetch('/api/datos?stoken='+encodeURIComponent(stoken),{cache:'no-store'});
+    if(!r.ok)throw new Error(r.status===401?'Solo el administrador puede ver esta página.':'Error '+r.status);
+    const d=await r.json(),p=d.patron;
+    DIAS_ENE=p.dias;DIAS=DIAS_ENE;BASE_PAT=p.base;MES_PAT=p.mes;SRC=p.src;
+    tit.textContent=p.titulo;
+    const F=p.fuentes||{};
+    PCT_JUL=lineaMes(d.meses[F.JUL]);PCT_AGO=lineaMes(d.meses[F.AGO]);PCT_SEP=lineaMes(d.meses[F.SEP]);
+    PCT_OCT=lineaMes(d.meses[F.OCT]);PCT_NOV=lineaMes(d.meses[F.NOV]);PCT_DIC=lineaMes(d.meses[F.DIC]);
+    PCT_REAL=lineaReal(d.meses[MES_PAT]);
+    if(PCT_REAL.length){document.getElementById('txtReal').textContent=MES_PAT+' REAL';document.getElementById('lblReal').style.display='';}
+  }catch(e){tit.textContent=e.message;return;}
+  llenarDias();
+  recalcular();
+  draw();
+}
+window.addEventListener('resize',draw);
+iniciar();
+</script>
+</body>
+</html>

@@ -1,0 +1,6 @@
+{
+  "name": "merlin-ofuscar",
+  "private": true,
+  "description": "Genera las páginas publicadas (ofuscadas) a partir de fuente/",
+  "devDependencies": { "javascript-obfuscator": "4.2.2" }
+}
