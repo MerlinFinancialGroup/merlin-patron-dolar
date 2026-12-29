@@ -423,11 +423,14 @@ function draw(){
     velas.forEach((v,i)=>{ idxMap[v.dia+'_'+v.m]=i; });
 
     // Filtrar puntos % que caen en el rango visible
+    // Mismo time frame que las velas: un punto por vela (el último % de cada tramo), en el centro de la vela
     function filtrarPts(pts){
-      const out=[];
+      const out=[];let clave=null;
       for(const p of pts){
         if(dPos[p.dia]===undefined) continue;
-        out.push({x:xT(p.dia,p.m),pct:p.pct,dia:p.dia});
+        const b=Math.floor(p.m/escN)*escN,k=p.dia+'_'+b;
+        const q={x:xT(p.dia,b+escN/2),pct:p.pct,dia:p.dia};
+        if(k===clave) out[out.length-1]=q; else {out.push(q);clave=k;}
       }
       return out;
     }
