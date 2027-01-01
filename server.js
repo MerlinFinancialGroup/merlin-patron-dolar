@@ -1,6 +1,6 @@
 // Merlin · Patrón del dólar futuro (solo administrador)
 //
-// - GET  /?stoken=...            página del patrón (ofuscada). Solo entra el administrador de Merlin.
+// - GET  /?stoken=...            página del patrón (ofuscada). Entran el plan Premium y el administrador de Merlin.
 // - GET  /api/datos?stoken=...   base de datos: velas de 1 min de cada mes + el patrón vigente.
 // - POST /api/velas              el Merlin ROFEX Bot manda las velas del contrato del mes en curso
 //                                (Authorization: Bearer CLAVE_ROFEXBOT). Se guardan por día: un día que
@@ -33,7 +33,8 @@ function igualSeguro(a, b) {
   return x.length === y.length && crypto.timingSafeEqual(x, y);
 }
 
-// ─── Administrador: el mismo chequeo que el botón Suscriptores del portal (rpc es_admin) ─────────────
+// ─── Acceso: plan Premium (rpc sesion_plan) o administrador (rpc es_admin, como el botón Suscriptores) ─
+// Devuelve 'ok' (entra), 'plan' (sesión válida pero sin Premium) o '' (sin sesión).
 const _admin = new Map();   // token → { ok, ts }  (caché de 2 min)
 async function supa(fn, body) {
   const r = await fetch(`${SUPABASE_URL}/rest/v1/rpc/${fn}`, {
@@ -44,16 +45,18 @@ async function supa(fn, body) {
   if (!r.ok) throw new Error('supabase ' + r.status);
   return r.json();
 }
-async function esAdmin(tok) {
-  if (!tok || typeof tok !== 'string' || tok.length > 200) return false;
+async function acceso(tok) {
+  if (!tok || typeof tok !== 'string' || tok.length > 200) return '';
   const c = _admin.get(tok);
   if (c && Date.now() - c.ts < 120000) return c.ok;
-  let ok = false;
+  let ok = '';
   try {
-    ok = (await supa('es_admin', { p_token: tok })) === true;
-    if (!ok && ADMINS.size) {
+    const s = await supa('sesion_plan', { p_token: tok });
+    if (s && s.valida === true) ok = String(s.plan || '').toLowerCase() === 'premium' ? 'ok' : 'plan';
+    if (ok === 'plan' && (await supa('es_admin', { p_token: tok })) === true) ok = 'ok';
+    if (ok === 'plan' && ADMINS.size) {
       const u = await supa('session_username', { p_token: tok });
-      ok = !!u && ADMINS.has(String(u).toLowerCase());
+      if (u && ADMINS.has(String(u).toLowerCase())) ok = 'ok';
     }
   } catch (e) {
     if (c) return c.ok;
@@ -114,17 +117,23 @@ app.use(express.json({ limit: '5mb' }));
 
 app.get('/health', (req, res) => res.json({ ok: true }));
 
-const NO_AUT = '<!DOCTYPE html><html><body style="background:#0a0c0f;color:#aaa;font-family:Arial,sans-serif;display:flex;align-items:center;justify-content:center;height:100vh;margin:0"><div>Solo el administrador de Merlin puede ver esta página.</div></body></html>';
+// Carteles estándar de Merlin (mismos textos y colores que las demás pantallas)
+const cartel = (t, s) => '<!DOCTYPE html><html lang="es"><head><meta charset="UTF-8"><title>Merlin</title></head><body style="margin:0;background:#0b0c10;font-family:Arial,sans-serif;display:flex;align-items:center;justify-content:center;height:100vh;text-align:center"><div><div style="color:#C9960A;font-weight:700;font-size:21.4px;margin-bottom:14px">' + t + '</div><div style="color:#ffffff;font-size:15px">' + s + '</div></div></body></html>';
+const SIN_ACCESO = cartel('Acceso solo para suscriptores', 'Iniciá sesión en Merlin Financial Group para ver este panel.');
+const SIN_PLAN = cartel('🔒 Proyección del plan Premium', 'Esta pantalla está incluida en el plan Premium. Escribinos por WhatsApp para pasarte.');
 
 app.get('/', async (req, res) => {
   res.set('Cache-Control', 'no-store');
-  if (!(await esAdmin(token(req)))) return res.status(401).type('html').send(NO_AUT);
+  const a = await acceso(token(req));
+  if (a === '') return res.status(401).type('html').send(SIN_ACCESO);
+  if (a !== 'ok') return res.status(403).type('html').send(SIN_PLAN);
   res.sendFile(path.join(AQUI, 'index.html'));
 });
 
 app.get('/api/datos', async (req, res) => {
   res.set('Cache-Control', 'no-store');
-  if (!(await esAdmin(token(req)))) return res.status(401).json({ ok: false });
+  const a = await acceso(token(req));
+  if (a !== 'ok') return res.status(a === '' ? 401 : 403).json({ ok: false, error: a === '' ? 'sesion' : 'plan' });
   const d = datos();
   if (/\bgzip\b/.test(req.headers['accept-encoding'] || '')) {
     return res.set({ 'Content-Type': 'application/json', 'Content-Encoding': 'gzip', Vary: 'Accept-Encoding' }).send(d.gz);
